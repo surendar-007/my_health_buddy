@@ -1,3 +1,4 @@
+
 // Shared frontend/backend types
 
 export type Gender = "male" | "female"
@@ -44,15 +45,17 @@ export interface CustomizeRequest
   extends CalculateRequest {
 
   goal: Goal
-
   target_weight: number
-
   rate: number
-
   macro_preset: MacroPreset
 
-  custom_carbs?: number
+  // Position within the weight-based protein range (0–100).
   custom_protein?: number
+
+  // Carbohydrate share of calories remaining after protein (20–80).
+  custom_carbs?: number
+
+  // Legacy field; fats are now calculated as the complementary share.
   custom_fats?: number
 }
 
@@ -64,7 +67,6 @@ export interface CustomizeRequest
 export interface BmiResult {
   value: number
   category: string
-
   current_weight: number
   height: number
 
@@ -86,7 +88,7 @@ export interface EnergyResult {
 
 
 // ---------------------------------------------------------
-// MACRO
+// MACROS
 // ---------------------------------------------------------
 
 export interface MacroValue {
@@ -106,13 +108,28 @@ export interface MacroPercentages {
   fats: number
 }
 
+export interface ProteinRange {
+  minimum_factor: number
+  maximum_factor: number
+  minimum_grams: number
+  maximum_grams: number
+}
+
+export interface MacroSliderSettings {
+  protein: number
+  carbs: number
+  fats: number
+}
+
 export interface Macros {
   calories: number
-
   preset: MacroPreset
-
   name: string
   description: string
+
+  reference_weight: number
+  protein_range: ProteinRange
+  slider_settings: MacroSliderSettings
 
   percentages: MacroPercentages
 
@@ -130,16 +147,11 @@ export interface Macros {
 
 export interface Recommendation {
   goal: Goal
-
   current_weight: number
-
   target_weight: number
   target_bmi: number
-
   target_reason: string
-
   calories: number
-
   rate: number
   weeks: number
 }
@@ -151,12 +163,8 @@ export interface Recommendation {
 
 export interface HealthPlanResponse {
   bmi: BmiResult
-
   body_energy: EnergyResult
-
   recommendation: Recommendation
-
   macros: Macros
-
   health_summary: string[]
 }

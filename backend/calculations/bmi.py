@@ -1,10 +1,10 @@
 def calculate_bmi(weight, height):
-    height_m = height / 100
-    bmi = weight / (height_m ** 2)
+    height_m = height / 100           #cm to m conversion
+    bmi = weight / (height_m ** 2)    #bmi calc
 
     return round(bmi, 1)
 
-def get_bmi_category(bmi):
+def get_bmi_category(bmi):            #categorise the bmi
     if bmi < 18.5:
         return "Underweight"
     elif bmi < 25:
@@ -14,7 +14,7 @@ def get_bmi_category(bmi):
     else:
         return "Obesity"
 
-def get_healthy_weight_range(height):
+def get_healthy_weight_range(height):    #based on the calc. bmi and the user ht , it calc. the wt
     height_m = height / 100
 
     min_weight = 18.5 * (height_m ** 2)

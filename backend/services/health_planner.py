@@ -302,10 +302,12 @@ def generate_health_plan(
     # -----------------------------------------------------
 
     macros = calculate_macros(
-        calories,
-        goal,
-        weight,
-        preset="balanced",
+    calories,
+    goal,
+    weight,
+    preset="balanced",
+    activity_level=activity_level,
+    target_weight=target_weight,
     )
 
 
@@ -587,13 +589,15 @@ def generate_custom_health_plan(
     # -----------------------------------------------------
 
     macros = calculate_macros(
-        calories,
-        goal,
-        weight,
-        preset=macro_preset,
-        custom_carbs=custom_carbs,
-        custom_protein=custom_protein,
-        custom_fats=custom_fats,
+    calories,
+    goal,
+    weight,
+    preset=macro_preset,
+    custom_carbs=custom_carbs,
+    custom_protein=custom_protein,
+    custom_fats=custom_fats,
+    activity_level=activity_level,
+    target_weight=target_weight,
     )
 
 

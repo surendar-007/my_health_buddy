@@ -1,3 +1,4 @@
+
 import { useState } from "react"
 
 import {
@@ -65,20 +66,14 @@ export default function App() {
   const [phase, setPhase] =
     useState<Phase>("form")
 
-
   const [step, setStep] =
     useState(0)
 
-
   const [details, setDetails] =
-    useState<PersonalDetails>(
-      EMPTY_DETAILS,
-    )
-
+    useState<PersonalDetails>(EMPTY_DETAILS)
 
   const [activity, setActivity] =
     useState<ActivityLevel | null>(null)
-
 
   const [errors, setErrors] =
     useState<
@@ -90,18 +85,15 @@ export default function App() {
       >
     >({})
 
-
   const [result, setResult] =
     useState<HealthPlanResponse | null>(null)
-
 
   const [customized, setCustomized] =
     useState<HealthPlanResponse | null>(null)
 
-
   const [customizing, setCustomizing] =
     useState(false)
-  
+
   const [planUpdated, setPlanUpdated] =
     useState(false)
 
@@ -109,67 +101,33 @@ export default function App() {
     useState("")
 
 
-  /* -------------------------------------------------- */
-  /* VALIDATION */
-  /* -------------------------------------------------- */
+  // --------------------------------------------------
+  // VALIDATION
+  // --------------------------------------------------
 
   function validateDetails() {
 
     const next: typeof errors = {}
 
-    const age =
-      Number(details.age)
-
-    const height =
-      Number(details.height)
-
-    const weight =
-      Number(details.weight)
-
+    const age = Number(details.age)
+    const height = Number(details.height)
+    const weight = Number(details.weight)
 
     if (!details.gender) {
-
-      next.gender =
-        "Please select your gender."
-
+      next.gender = "Please select your gender."
     }
 
-
-    if (
-      !details.age ||
-      age < 2 ||
-      age > 120
-    ) {
-
-      next.age =
-        "Enter an age between 2 and 120."
-
+    if (!details.age || age < 2 || age > 120) {
+      next.age = "Enter an age between 2 and 120."
     }
 
-
-    if (
-      !details.height ||
-      height < 50 ||
-      height > 260
-    ) {
-
-      next.height =
-        "Enter a height between 50 and 260 cm."
-
+    if (!details.height || height < 50 || height > 260) {
+      next.height = "Enter a height between 50 and 260 cm."
     }
 
-
-    if (
-      !details.weight ||
-      weight < 20 ||
-      weight > 400
-    ) {
-
-      next.weight =
-        "Enter a weight between 20 and 400 kg."
-
+    if (!details.weight || weight < 20 || weight > 400) {
+      next.weight = "Enter a weight between 20 and 400 kg."
     }
-
 
     setErrors(next)
 
@@ -184,20 +142,14 @@ export default function App() {
     !!details.weight
 
 
-  /* -------------------------------------------------- */
-  /* NAVIGATION */
-  /* -------------------------------------------------- */
+  // --------------------------------------------------
+  // NAVIGATION
+  // --------------------------------------------------
 
   function handleNext() {
 
-    if (step === 0) {
-
-      if (validateDetails()) {
-
-        setStep(1)
-
-      }
-
+    if (step === 0 && validateDetails()) {
+      setStep(1)
     }
 
   }
@@ -208,17 +160,15 @@ export default function App() {
     setErrors({})
 
     if (step > 0) {
-
       setStep(step - 1)
-
     }
 
   }
 
 
-  /* -------------------------------------------------- */
-  /* DEFAULT CALCULATION */
-  /* -------------------------------------------------- */
+  // --------------------------------------------------
+  // DEFAULT CALCULATION
+  // --------------------------------------------------
 
   async function handleCalculate() {
 
@@ -226,54 +176,32 @@ export default function App() {
 
       setErrors((current) => ({
         ...current,
-        activity:
-          "Please choose an activity level.",
+        activity: "Please choose an activity level.",
       }))
 
       return
     }
 
-
     if (!details.gender) {
-
       return
-
     }
-
 
     const payload: CalculateRequest = {
-
-      age:
-        Number(details.age),
-
-      gender:
-        details.gender,
-
-      height:
-        Number(details.height),
-
-      weight:
-        Number(details.weight),
-
-      activity_level:
-        activity,
-
+      age: Number(details.age),
+      gender: details.gender,
+      height: Number(details.height),
+      weight: Number(details.weight),
+      activity_level: activity,
     }
-
 
     setPhase("loading")
 
-
     try {
 
-      const data =
-        await calculatePlan(payload)
-
+      const data = await calculatePlan(payload)
 
       setResult(data)
-
       setCustomized(null)
-
       setPhase("results")
 
     } catch (err) {
@@ -291,9 +219,9 @@ export default function App() {
   }
 
 
-  /* -------------------------------------------------- */
-  /* CUSTOM CALCULATION */
-  /* -------------------------------------------------- */
+  // --------------------------------------------------
+  // CUSTOM CALCULATION
+  // --------------------------------------------------
 
   async function handleCustomize(
     goal: Goal,
@@ -305,67 +233,33 @@ export default function App() {
     customFats?: number,
   ) {
 
-    if (
-      !result ||
-      !details.gender ||
-      !activity
-    ) {
-
+    if (!result || !details.gender || !activity) {
       return
-
     }
-
 
     setCustomizing(true)
 
-
     try {
 
-      const data =
-        await customizePlan({
+      const data = await customizePlan({
 
-          age:
-            Number(details.age),
+        age: Number(details.age),
+        gender: details.gender,
+        height: Number(details.height),
+        weight: Number(details.weight),
+        activity_level: activity,
 
-          gender:
-            details.gender,
+        goal,
+        target_weight: targetWeight,
+        rate,
+        macro_preset: macroPreset,
 
-          height:
-            Number(details.height),
+        // Send the selected slider values for every preset.
+        custom_carbs: customCarbs,
+        custom_protein: customProtein,
+        custom_fats: customFats,
 
-          weight:
-            Number(details.weight),
-
-          activity_level:
-            activity,
-
-          goal,
-
-          target_weight:
-            targetWeight,
-
-          rate,
-
-          macro_preset:
-            macroPreset,
-
-          custom_carbs:
-            macroPreset === "custom"
-              ? customCarbs
-              : undefined,
-
-          custom_protein:
-            macroPreset === "custom"
-              ? customProtein
-              : undefined,
-
-          custom_fats:
-            macroPreset === "custom"
-              ? customFats
-              : undefined,
-
-        })
-
+      })
 
       setCustomized(data)
       setPlanUpdated(true)
@@ -393,32 +287,26 @@ export default function App() {
   }
 
 
-  /* -------------------------------------------------- */
-  /* START OVER */
-  /* -------------------------------------------------- */
+  // --------------------------------------------------
+  // START OVER
+  // --------------------------------------------------
 
   function startOver() {
 
     setDetails(EMPTY_DETAILS)
-
     setActivity(null)
-
     setErrors({})
-
     setResult(null)
-
     setCustomized(null)
-
     setStep(0)
-
     setPhase("form")
 
   }
 
 
-  /* -------------------------------------------------- */
-  /* RENDER */
-  /* -------------------------------------------------- */
+  // --------------------------------------------------
+  // RENDER
+  // --------------------------------------------------
 
   return (
 
@@ -429,11 +317,9 @@ export default function App() {
         className="pointer-events-none absolute inset-x-0 top-0 h-96 bg-[radial-gradient(60%_100%_at_50%_0%,var(--color-primary)/12%,transparent)]"
       />
 
-
       <main className="relative mx-auto flex min-h-dvh w-full max-w-xl flex-col gap-6 px-4 py-6 sm:max-w-3xl sm:px-6 sm:py-10 lg:max-w-5xl lg:px-8">
-        
-        <BrandHeader />
 
+        <BrandHeader />
 
         {/* LOADING */}
 
@@ -441,69 +327,34 @@ export default function App() {
           <LoadingState />
         )}
 
-
         {/* ERROR */}
 
         {phase === "error" && (
-
           <ErrorState
             message={errorMessage}
             onRetry={() =>
-              setPhase(
-                result
-                  ? "results"
-                  : "form",
-              )
+              setPhase(result ? "results" : "form")
             }
           />
-
         )}
-
 
         {/* RESULTS */}
 
-        {phase === "results" &&
-          result && (
-
-            <ResultsScreen
-
-              data={
-                result
-              }
-
-              customized={
-                customized
-              }
-
-              customizing={
-                customizing
-              }
-
-              planUpdated={
-                planUpdated
-              }
-
-              height={
-                Number(details.height)
-              }
-
-              onCustomize={
-                handleCustomize
-              }
-
-              onStartOver={
-                startOver
-              }
-
-            />
-
-          )}
-
+        {phase === "results" && result && (
+          <ResultsScreen
+            data={result}
+            customized={customized}
+            customizing={customizing}
+            planUpdated={planUpdated}
+            height={Number(details.height)}
+            onCustomize={handleCustomize}
+            onStartOver={startOver}
+          />
+        )}
 
         {/* FORM */}
 
         {phase === "form" && (
-
           <>
 
             <Stepper
@@ -511,130 +362,80 @@ export default function App() {
               current={step}
             />
 
-
             <div className="flex-1">
 
               {step === 0 && (
-
                 <PersonalDetailsStep
-
-                  value={
-                    details
-                  }
-
+                  value={details}
                   onChange={(patch) =>
-                    setDetails(
-                      (current) => ({
-                        ...current,
-                        ...patch,
-                      }),
-                    )
+                    setDetails((current) => ({
+                      ...current,
+                      ...patch,
+                    }))
                   }
-
-                  errors={
-                    errors
-                  }
-
+                  errors={errors}
                 />
-
               )}
 
-
               {step === 1 && (
-
                 <ActivityStep
-
-                  value={
-                    activity
-                  }
-
+                  value={activity}
                   onChange={(level) => {
-
                     setActivity(level)
 
-                    setErrors(
-                      (current) => ({
-                        ...current,
-                        activity:
-                          undefined,
-                      }),
-                    )
-
+                    setErrors((current) => ({
+                      ...current,
+                      activity: undefined,
+                    }))
                   }}
-
-                  error={
-                    errors.activity
-                  }
-
+                  error={errors.activity}
                 />
-
               )}
 
             </div>
-
 
             {/* NAVIGATION */}
 
             <div className="sticky bottom-4 flex items-center gap-3">
 
               {step > 0 && (
-
                 <Button
                   variant="outline"
                   size="lg"
                   onClick={handleBack}
                 >
-
                   <ArrowLeft className="h-5 w-5" />
-
                   Back
-
                 </Button>
-
               )}
 
-
               {step === 0 && (
-
                 <Button
                   size="lg"
                   className="flex-1"
                   disabled={!detailsComplete}
                   onClick={handleNext}
                 >
-
                   Continue
-
                   <ArrowRight className="h-5 w-5" />
-
                 </Button>
-
               )}
 
-
               {step === 1 && (
-
                 <Button
                   size="lg"
                   className="flex-1"
                   disabled={!activity}
-                  onClick={
-                    handleCalculate
-                  }
+                  onClick={handleCalculate}
                 >
-
                   <Sparkles className="h-5 w-5" />
-
                   Calculate My Plan
-
                 </Button>
-
               )}
 
             </div>
 
           </>
-
         )}
 
       </main>
